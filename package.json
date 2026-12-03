@@ -1,0 +1,11 @@
+{
+  "name": "town-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.14.0"
+  },
+  "scripts": {
+    "test": "node --test test/purchase.test.ts test/cli.test.ts"
+  }
+}
