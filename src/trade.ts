@@ -18,18 +18,27 @@ export type PurchaseResult = { ok: true; receipt: Receipt } | { ok: false; reaso
 
 export type Stage = 'after-debit' | 'after-stock' | 'after-holding' | 'before-commit' | 'after-commit';
 
+export function writePurchase<T>(
+  db: DatabaseSync, apply: (complete: () => void) => T, observe?: (stage: Stage) => void,
+): T {
+  let written = false;
+  const result = write(db, () => apply(() => {
+    observe?.('before-commit');
+    written = true;
+  }));
+  if (written) observe?.('after-commit');
+  return result;
+}
+
 export function purchase(db: DatabaseSync, input: Purchase, observe?: (stage: Stage) => void): PurchaseResult {
   const { world, buyer, request, product, quantity, version } = input;
   if (![world, buyer, request, product, version].every(nonBlank) || !positiveInteger(quantity)) {
     return { ok: false, reason: 'invalid-request' };
   }
 
-  let written = false;
-  const result = write(db, applyPurchase);
-  if (written) observe?.('after-commit');
-  return result;
+  return writePurchase(db, applyPurchase, observe);
 
-  function applyPurchase(): PurchaseResult {
+  function applyPurchase(complete: () => void): PurchaseResult {
     const prior = db.prepare(`
       SELECT product, quantity, unit_price, total, version FROM purchases
       WHERE world = ? AND buyer = ? AND request = ?
@@ -70,8 +79,7 @@ export function purchase(db: DatabaseSync, input: Purchase, observe?: (stage: St
       INSERT INTO purchases (world, buyer, request, product, quantity, unit_price, total, version)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     `).run(world, buyer, request, product, quantity, unitPrice, total, version);
-    observe?.('before-commit');
-    written = true;
+    complete();
     return { ok: true, receipt: { product, quantity, unitPrice, total, version } };
   }
 }

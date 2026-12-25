@@ -1,0 +1,9 @@
+{
+  "id": "default",
+  "name": "town-web 預設資料",
+  "version": "default-r1",
+  "itemPrefix": "default",
+  "itemRevision": "default-v1",
+  "shop": { "dailyItems": 20, "priceMultiplier": 1, "stockDivisor": 1, "excludedCategories": ["食堂"], "laterCategories": [], "mealCategories": ["食品"] },
+  "dining": { "dailyMeals": 8, "category": "食堂" }
+}

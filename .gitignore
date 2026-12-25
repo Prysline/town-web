@@ -1,0 +1,6 @@
+*.sqlite
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+# Data imported from your own copy of the original TOWN
+content/town-1.40/

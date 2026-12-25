@@ -50,7 +50,7 @@ test('version switch preserves old receipts and stock, with independent world id
   assert.deepEqual(run('inspect'), before);
   assert.deepEqual(run('buy', 'w2-ada', order), receipt);
   const after = run('inspect');
-  assert.equal(after.schema, 1);
+  assert.equal(after.schema, 11);
   assert.deepEqual(after.accounts.map((row: { balance: number }) => row.balance), [20, 250, 150, 250]);
   assert.deepEqual(after.products.map((row: { stock: number }) => row.stock), [0, 1]);
 });

@@ -1,0 +1,8 @@
+[
+  {"name": "寫作課", "price": 4000, "mindCost": 8, "abilities": {"japanese": 5, "art": 1}},
+  {"name": "生活數學課", "price": 4500, "mindCost": 9, "abilities": {"math": 6}},
+  {"name": "自然實驗課", "price": 7000, "mindCost": 12, "abilities": {"science": 6, "math": 2}},
+  {"name": "鄉土與地理課", "price": 7000, "mindCost": 12, "abilities": {"social": 7, "science": 1}},
+  {"name": "日常英語課", "price": 8000, "mindCost": 14, "abilities": {"english": 8}},
+  {"name": "音樂與美術課", "price": 9500, "mindCost": 16, "abilities": {"music": 5, "art": 5}}
+]

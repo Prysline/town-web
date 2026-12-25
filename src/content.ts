@@ -18,6 +18,10 @@ export function editContent(db: DatabaseSync, world: string, command: string, da
         .run(version, world, source);
       db.prepare('INSERT INTO jobs SELECT world, ?, job, name, description FROM jobs WHERE world = ? AND version = ?')
         .run(version, world, source);
+      db.prepare('INSERT INTO shop_offers SELECT world, ?, offer, item, revision, price, quantity FROM shop_offers WHERE world=? AND content_version=?')
+        .run(version, world, source);
+      db.prepare('INSERT INTO shop_rules SELECT world, ?, daily_items FROM shop_rules WHERE world=? AND content_version=?')
+        .run(version, world, source);
       return { ok: true };
     }
 
@@ -49,6 +53,9 @@ export function editContent(db: DatabaseSync, world: string, command: string, da
         ON CONFLICT (world, version, job) DO UPDATE SET name = excluded.name, description = excluded.description
       `).run(world, version, job, name, description);
     } else if (command === 'publish') {
+      if (world === 'yu-yu' && !db.prepare('SELECT 1 FROM shop_offers WHERE world=? AND content_version=? LIMIT 1').get(world, version)) {
+        return { ok: false, reason: 'missing-shop-offers' };
+      }
       db.prepare(`
         INSERT INTO products (world, product, stock)
         SELECT world, product, 0 FROM catalog WHERE world = ? AND version = ?
@@ -64,7 +71,7 @@ export function editContent(db: DatabaseSync, world: string, command: string, da
 
 export function seed(db: DatabaseSync, stock: number, balance: number) {
   return write(db, () => {
-    if (db.prepare('SELECT 1 FROM worlds LIMIT 1').get()) return { ok: false, reason: 'already-seeded' };
+    if (db.prepare("SELECT 1 FROM worlds WHERE id <> 'yu-yu' LIMIT 1").get()) return { ok: false, reason: 'already-seeded' };
     for (const [world, fixed] of [['W1', 0], ['W2', 1]] as const) {
       db.prepare("INSERT INTO worlds VALUES (?, ?, 'v1')").run(world, fixed);
       db.prepare("INSERT INTO versions VALUES (?, 'v1', 1), (?, 'v2', 1)").run(world, world);

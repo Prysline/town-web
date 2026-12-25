@@ -1,11 +1,14 @@
 {
   "name": "town-web",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
   "type": "module",
   "engines": {
     "node": ">=24.14.0"
   },
   "scripts": {
-    "test": "node --test test/purchase.test.ts test/cli.test.ts"
+    "start": "node src/server.ts",
+    "import-original": "node scripts/convert-town-1.40.ts",
+    "test": "node --test test/purchase.test.ts test/cli.test.ts test/player.test.ts test/shop.test.ts test/item-use.test.ts test/content-pack.test.ts test/item-sale.test.ts test/facility.test.ts test/jobs.test.ts test/bank.test.ts test/health.test.ts test/import.test.ts"
   }
 }

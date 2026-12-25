@@ -1,0 +1,7 @@
+[
+  {"name": "平衡訓練", "price": 500, "intervalMinutes": 20, "bodyCost": 8, "abilities": {"health": 3, "looks": 1}},
+  {"name": "跑步機", "price": 800, "intervalMinutes": 20, "bodyCost": 10, "abilities": {"legs": 3, "speed": 2}},
+  {"name": "飛輪課", "price": 1400, "intervalMinutes": 30, "bodyCost": 16, "abilities": {"stamina": 4, "legs": 3}},
+  {"name": "重量訓練", "price": 1800, "intervalMinutes": 30, "bodyCost": 20, "abilities": {"power": 5, "arms": 4, "speed": -1}},
+  {"name": "攀岩牆", "price": 2600, "intervalMinutes": 40, "bodyCost": 26, "abilities": {"arms": 4, "legs": 3, "power": 2, "fun": 2}}
+]
