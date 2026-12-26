@@ -22,20 +22,14 @@ export const hourMinute = value => clockTime.format(value);
 export const pageHead = (kicker, title, place, actions = '') => `<div class="goods-title"><div class="place"><p class="goods-kicker">${kicker}</p>
   <h1 tabindex="-1">${title}</h1><p class="muted">${place}</p></div>${actions ? `<div class="actions">${actions}</div>` : ''}</div>`;
 
-const nav = document.querySelector('.shop-nav');
 const clock = document.querySelector('.shop-clock');
 const logout = document.querySelector('.bar-logout');
-// `current` is the action of the page's own navigation button. Without arguments the bar shows the town name only.
-export function topBar(current, now) {
-  nav.hidden = !current;
-  nav.querySelectorAll('button').forEach(control => {
-    if (control.dataset.shopAction === current) control.setAttribute('aria-current', 'page');
-    else control.removeAttribute('aria-current');
-  });
+// Shows the town's time once there is a resident. Only the street offers to log out.
+export function topBar(now, onStreet) {
   clock.hidden = !now;
   const text = now ? minuteTime(now) + ' JST' : '';
   if (clock.textContent !== text) clock.textContent = text;
-  logout.hidden = current !== 'leave';
+  logout.hidden = !onStreet;
 }
 
 export const signed = value => value > 0 ? '+' + value : value < 0 ? '−' + -value : '0';

@@ -82,12 +82,14 @@ function lobby() {
 
 const serverNow = () => Date.now() + clockOffset;
 
-// Keeps the clock and the countdowns on the street page true. Any other page ends it.
+// Keeps the clock on every page true, and the countdowns on the street page.
 function tick() {
   clearTimeout(homeTimer);
-  if (!app.querySelector('.home')) return;
-  topBar('leave', serverNow());
-  homeTimer = setTimeout(tick, home.update());
+  const playing = player && player.phase !== 'new';
+  const onStreet = Boolean(app.querySelector('.home'));
+  const now = serverNow();
+  topBar(playing ? now : undefined, onStreet);
+  if (playing) homeTimer = setTimeout(tick, onStreet ? home.update() : 60_050 - now % 60_000);
 }
 
 function openActivity(action) {
@@ -123,7 +125,6 @@ function render({ returned = false, focus = true } = {}) {
   const onStreet = player && player.phase !== 'new';
   app.innerHTML = onStreet ? home.view(returned) : lobby();
   if (onStreet) home.showNote();
-  else topBar();
   if (player?.phase === 'work-result') openActivity('receipt');
   else if (focus) app.querySelector('h1[tabindex], h2[tabindex]')?.focus();
   tick();
@@ -199,17 +200,11 @@ function visit(place) {
   if (player.phase === 'work-result') return openActivity('receipt');
   if (place === 'hospital') return health.openHospital();
   if (dialog.open) dialog.close();
-  topBar();
   if (place === 'jobs') void jobOffice.open();
   else if (place === 'bank') void bank.open();
   else void (place === 'shop' || place === 'holdings' ? departmentStore : facilities).open(place);
+  tick();
 }
-
-// The store handles this bar on its own pages.
-document.querySelector('.shop-nav').addEventListener('click', event => {
-  const place = { 'nav-shop': 'shop', jobs: 'jobs' }[event.target.dataset.shopAction];
-  if (place && app.querySelector('.home')) visit(place);
-});
 
 document.addEventListener('click', event => {
   const action = event.target.closest('button[data-action]')?.dataset.action;
@@ -258,7 +253,6 @@ const departmentStore = createDepartmentStore({
   },
   onPlayer: setPlayer,
   onLeave: returnToStreet,
-  onJobs: () => void jobOffice.open(),
   onExpired: expired,
 });
 

@@ -1,4 +1,4 @@
-import { abilityList, energy, escapeText as esc, hourMinute, money, pageHead, row, signed, time, topBar } from './ui.js';
+import { abilityList, energy, escapeText as esc, hourMinute, money, pageHead, row, signed, time } from './ui.js';
 
 const day = 86400000;
 const itemKey = item => JSON.stringify([item.itemId, item.itemRevisionId]);
@@ -27,7 +27,7 @@ const orderLine = (name, facts, cost, status = '') =>
   `<li><div><strong>${esc(name)}</strong><small>${facts}</small></div>
   <div class="order-cost"><strong>${money(cost)}</strong>${status}</div></li>`;
 
-export function createDepartmentStore({ app, dialog, request, errorText, getPlayer, onCash, onPlayer, onLeave, onJobs, onExpired }) {
+export function createDepartmentStore({ app, dialog, request, errorText, getPlayer, onCash, onPlayer, onLeave, onExpired }) {
   let view;
   let shop;
   let inventory;
@@ -333,7 +333,6 @@ export function createDepartmentStore({ app, dialog, request, errorText, getPlay
     const expanded = app.querySelector('.shop-summary details')?.open;
     abilitiesOpen = app.querySelector('.bag .abilities')?.open;
     const currentData = view === 'shop' ? shop : inventory;
-    topBar(view === 'shop' ? 'nav-shop' : 'holdings', currentData?.now);
     const back = goodsButton('返回街道', 'leave', { disabled: busy });
     app.innerHTML = `<div class="goods-screen stack">
       ${view === 'shop' ? pageHead('街道設施', esc(shop?.name ?? '榆橋百貨'), '榆橋街區', goodsButton('持有物', 'holdings', { disabled: busy }) + back)
@@ -365,7 +364,6 @@ export function createDepartmentStore({ app, dialog, request, errorText, getPlay
   }
 
   function leave(action) {
-    topBar();
     view = undefined;
     shop = undefined;
     inventory = undefined;
@@ -565,10 +563,6 @@ export function createDepartmentStore({ app, dialog, request, errorText, getPlay
     const item = id ? shop?.offers.find(offer => offer.offerId === id) : undefined;
     switch (action) {
       case 'leave': dialog.classList.remove('goods-modal', 'item-modal'); leave(onLeave); break;
-      case 'jobs': leave(onJobs); break;
-      case 'nav-shop':
-        if (view !== 'shop') void open('shop');
-        break;
       case 'holdings':
         if (dialog.open) dialog.close();
         void open('holdings');
