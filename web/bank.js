@@ -1,4 +1,4 @@
-import { escapeText as esc, money, pageHead, row } from './ui.js';
+import { escapeText as esc, money, number, pageHead, row } from './ui.js';
 
 const tabs = { ordinary: '普通存款', term: '超級定存', transfer: '玩家匯款', loan: '住宅貸款', ledger: '通帳' };
 const titles = { in: '存款', out: '提款', open: '開立超級定存', break: '全額解約', send: '匯款', borrow: '借入住宅貸款', payoff: '一次清償' };
@@ -40,6 +40,12 @@ export function createBank({ app, dialog, request, errorText, onPlayer, onLeave,
     return { amount, text: `${titles[op]}後：現金 ${money(bank.cash - shift)}、普通存款 ${money(bank.savings + shift)}。` };
   }
 
+  function unitNote(text) {
+    const units = /^\d+$/.test(text.trim()) ? Number(text) : 0;
+    return units > 0 && Number.isSafeInteger(units * million) ? `已填入 ${number(units)} 單位，共 ${money(units * million)}。每日利息 1%。`
+      : '每單位 1,000,000 元，由現金支付。每日利息 1%。';
+  }
+
   const pages = {
     ordinary() {
       const keep = reserves.filter(amount => amount < bank.cash);
@@ -54,7 +60,7 @@ export function createBank({ app, dialog, request, errorText, onPlayer, onLeave,
       const most = Math.floor(bank.cash / million);
       return `<div class="bank-cards"><form data-bank-op="open"><h3>開立定存</h3>${amountField('存入單位', '百萬元')}
         <div class="bank-shortcuts">${act('定存最大可存額', 'fill', { value: most, disabled: !most })}</div>
-        <p class="muted">每單位 1,000,000 元，由現金支付。每日利息 1%。</p>${submit(most ? '確認開立前明細' : '可用現金不足', !most)}</form>
+        <p class="muted bank-units" aria-live="polite">${unitNote('')}</p>${submit(most ? '確認開立前明細' : '可用現金不足', !most)}</form>
         <form data-bank-op="break"><h3>全額解約</h3><dl>${row('退回現金', money(bank.term))}</dl><p class="muted">現有定存全數退回現金。</p>
         ${submit(bank.term ? '查看解約明細' : '沒有定存', !bank.term)}</form></div>`;
     },
@@ -193,6 +199,7 @@ export function createBank({ app, dialog, request, errorText, onPlayer, onLeave,
 
   function refresh(form) {
     const op = form.dataset.bankOp;
+    if (op === 'open') form.querySelector('.bank-units').textContent = unitNote(form.elements.amount.value);
     if (op !== 'in' && op !== 'out') return;
     const { error, text, amount } = quote(op, form.elements.amount.value);
     const estimate = form.querySelector('.bank-estimate');

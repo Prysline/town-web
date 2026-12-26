@@ -140,6 +140,9 @@ export function createFacilities({ app, dialog, request, errorText, getPlayer, o
     dialog.querySelector('h2').focus({ preventScroll: true });
   }
 
+  const waitRule = option => kind === 'dining' ? '用餐後要等 30 分鐘才能再點餐。'
+    : kind === 'gym' ? `訓練後要等 ${option.intervalMinutes} 分鐘，才能再做任何訓練。` : '每天一堂，00:00 後才能再上課。';
+
   function confirm(message = '') {
     const option = facility.options[selected];
     const values = new Map(getPlayer().abilities.map(ability => [ability.id, ability]));
@@ -152,7 +155,7 @@ export function createFacilities({ app, dialog, request, errorText, getPlayer, o
       <dl class="ability-grid">${spec().stats.filter(id => option.abilities[id]).map(id => {
         const { name, value } = values.get(id);
         return `<div class="${option.abilities[id] > 0 ? 'gain' : 'loss'}"><dt>${name}</dt><dd>${value} → ${value + option.abilities[id]}</dd></div>`;
-      }).join('')}</dl>${message ? `<p class="error" role="alert">${message}</p>` : ''}`,
+      }).join('')}</dl><p class="goods-wait">${waitRule(option)}</p>${message ? `<p class="error" role="alert">${message}</p>` : ''}`,
       act('取消', 'close') + act('確認' + spec().verb, 'commit', { css: 'btn' }));
   }
 
@@ -179,9 +182,13 @@ export function createFacilities({ app, dialog, request, errorText, getPlayer, o
     onPlayer(reply.player);
     selected = undefined;
     render();
+    const left = facility.options.find(entry => entry.no === option.no)?.stock;
+    const gained = Number((result.weightAfter - result.weightBefore).toFixed(1));
     show(spec().verb + '完成', '已扣現金', result.name, `<dl class="goods-terms">${row('已付' + spec().price, money(result.price))}${row('現金餘額', money(result.cashAfter))}
+      ${option.calories ? row('熱量', option.calories + ' kcal') : ''}${left === undefined ? '' : row('餐點剩餘', left ? left + ' 份' : '售完')}
+      ${result.bodyCost ? row('身體消耗', result.bodyCost + ' 點') : ''}${result.mindCost ? row('腦力消耗', result.mindCost + ' 點') : ''}
       ${result.bodyCost ? row('剩餘身體', `${result.bodyEnergy} / ${facility.bodyMax}`) : ''}${result.mindCost ? row('剩餘腦力', `${result.mindEnergy} / ${facility.mindMax}`) : ''}
-      ${result.weightAfter !== result.weightBefore ? row('目前體重', result.weightAfter.toFixed(1) + ' 公斤') : ''}${row('下次可' + spec().verb, nextText(result.nextAt))}</dl>
+      ${gained ? row('體重變化', signed(gained) + ' 公斤') + row('目前體重', result.weightAfter.toFixed(1) + ' 公斤') : ''}${row('下次可' + spec().verb, nextText(result.nextAt))}</dl>
       <dl class="ability-grid">${result.changes.map(change => `<div class="${change.after > change.before ? 'gain' : 'loss'}"><dt>${change.name}</dt><dd>${change.before} → ${change.after}</dd></div>`).join('')}</dl>`,
       act('返回清單', 'close') + act('返回街道', 'leave', { css: 'btn' }));
   }
