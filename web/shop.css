@@ -274,6 +274,9 @@ body:has(.goods-modal[open]) { overflow: hidden; }
 @media (min-width: 851px) { .facility-table .bag-act { width: 118px; } }
 .facility-table .bag-act .btn, .facility-classic .btn { width: 96px; min-height: 32px; padding: 3px 0; font-size: 13px; }
 .facility-classic .btn { min-height: 28px; }
+/* These lists have no detail dialog, so long effects wrap instead of being cut. */
+.facility-table .bag-effects { overflow: visible; white-space: normal; }
+.facility-table .bag-effects span { display: inline-block; }
 .facility-classic tr:not(.chosen) .gain { background: #e6ecdc; }
 .facility-classic tr:not(.chosen) .loss { background: #f5e5dc; }
 .facility-list .btn:disabled, .bank-page .btn:disabled, .bank-page select:disabled {
@@ -287,8 +290,7 @@ body:has(.goods-modal[open]) { overflow: hidden; }
 @media (max-width: 850px) {
   .facility-table .bag-item { grid-template-columns: minmax(0, 1fr) auto 92px; }
   .facility-table .facility-term { display: none; }
-  /* Small screens have no other place to read a long list of effects, so it wraps here. */
-  .facility-table .bag-effects { display: flex; flex-wrap: wrap; overflow: visible; }
+  .facility-table .bag-name { white-space: normal; overflow-wrap: anywhere; }
   .facility-table .bag-act .btn { width: 88px; min-height: 40px; }
 }
 @media (max-width: 560px) {
