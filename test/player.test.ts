@@ -131,6 +131,8 @@ test('real HTTP creates a single eligible character and resumes paid work across
     assert.equal(returned.mindEnergy, 1);
     assert.equal(row(path)?.accessed_at, now);
     assert.equal(row(path)?.assets_snapshot, 51_000);
+    assert.equal(returned.assets, 51_000);
+    assert.equal(returned.mastered, null);
     assert.equal((await api.call('work', { requestId: 'first' })).data.lastWork.earnings, 1000);
     assert.equal((await api.call('register', credentials)).data.reason, 'name-taken');
   } finally {

@@ -1,7 +1,8 @@
-import { abilityList, button, energy, escapeText, hourMinute, money, row, time } from './ui.js';
+import { button, escapeText, money, row, time, topBar } from './ui.js';
 import { createBank } from './bank.js';
 import { createFacilities } from './facility.js';
-import { createHealth, healthRows, stateText, workText, workWarning } from './health.js';
+import { createHealth, stateText, workText, workWarning } from './health.js';
+import { createHome } from './home.js';
 import { createJobOffice } from './jobs.js';
 import { createDepartmentStore } from './shop.js';
 
@@ -48,7 +49,7 @@ let register = false;
 let pending = false;
 let workRequestId;
 let clockOffset = 0;
-let refreshTimer;
+let homeTimer;
 
 function setPlayer(next) {
   player = next;
@@ -57,22 +58,8 @@ function setPlayer(next) {
 const errorText = reply => (errors[reply.reason] ?? '操作暫時無法完成。')
   + (reply.retryAt ? ' ' + time(reply.retryAt) + ' 後可再試。' : '');
 
-const employed = () => Boolean(player.job);
-const jobName = () => employed() ? escapeText(player.job.name) : '學生';
+const jobName = () => player.job ? escapeText(player.job.name) : '學生';
 const errorBox = '<p class="error" role="alert" hidden></p>';
-
-function tileMap() {
-  if (!street) return '';
-  const cells = street.cells.flatMap((row, y) => row.map((id, x) => {
-    const tile = street.tiles[id];
-    const coord = String.fromCharCode(65 + y) + (x + 1);
-    const image = `<img src="/assets/${escapeText(tile.image)}" alt="" draggable="false">`;
-    return tile.action
-      ? `<button type="button" class="tile" data-action="${escapeText(tile.action)}" aria-label="${coord} ${escapeText(tile.label)}">${image}<span class="tile-label" aria-hidden="true">${coord}</span></button>`
-      : `<div class="tile">${image}${coord === "B4" ? '<span class="tile-label">B4</span>' : ""}</div>`;
-  }));
-  return `<div class="tiles" style="grid-template-columns:repeat(${street.columns},1fr)">${cells.join('')}</div>`;
-}
 
 function lobby() {
   const title = player ? escapeText(player.name) + '，歡迎入住'
@@ -93,66 +80,18 @@ function lobby() {
     <div class="hero-content stack"><h2 tabindex="-1">${title}</h2>${contents}</div></section>`;
 }
 
-function refreshState() {
-  const wait = Math.ceil((player.nextActionAt - clockOffset - Date.now()) / 1000);
-  return { wait, note: wait > 0 ? `已更新到 ${hourMinute(player.accessedAt)}　·　${wait} 秒後可再更新`
-    : `上次更新 ${hourMinute(player.accessedAt)}　·　每 30 秒恢復 1 點` };
-}
+const serverNow = () => Date.now() + clockOffset;
 
-function scheduleRefresh() {
-  clearTimeout(refreshTimer);
-  const control = app.querySelector('[data-action="refresh"]');
-  if (!control || player.phase !== 'street') return;
-  const { wait, note } = refreshState();
-  control.disabled = wait > 0;
-  app.querySelector('.refresh-note').textContent = note;
-  if (wait > 0) refreshTimer = setTimeout(scheduleRefresh, wait * 1000);
-}
-
-function town(returned) {
-  const result = player.lastWork;
-  const locations = new Map(street?.cells.flatMap((row, y) =>
-    row.flatMap((id, x) => street.tiles[id].action
-      ? [[street.tiles[id].action, String.fromCharCode(65 + y) + (x + 1)]] : [])));
-  const facility = (label, action) =>
-    `<li>${button(label + (locations.has(action) ? `<small>${locations.get(action)}</small>` : ''), action, 'alt')}</li>`;
-  return `<div class="intro"><h1 tabindex="-1">雨榆町</h1><p class="muted">榆橋街區</p>${button('登出', 'logout', 'alt')}${errorBox}</div>
-    <div class="layout">
-      <section class="panel map-panel" aria-labelledby="map-title">
-        <h2 class="map-head" id="map-title">雨榆町地圖</h2>
-        ${street ? `<div class="map-scroll" tabindex="0" aria-label="街道地圖，可水平捲動">${tileMap()}</div>
-          <footer class="muted">
-            <p>地圖可水平捲動。<a class="facility-jump" href="#facilities">前往設施清單</a></p>
-            <details><summary>地圖圖例</summary><ul class="legend">${Object.values(street.tiles).map(tile =>
-              `<li><img alt="" src="/assets/${escapeText(tile.image)}">${escapeText(tile.label)}</li>`
-            ).join('')}</ul></details>
-          </footer>`
-          : `<p class="map-head error">街道地圖暫時無法載入。${button('重新讀取地圖', 'reload', 'alt')}</p>`}
-      </section>
-      <aside class="stack">
-        <section class="panel stack"><div class="identity"><img src="/assets/avatar.png" alt=""><div><h2>${escapeText(player.name)}</h2><p class="muted">${jobName()}</p></div></div>
-          <dl>${row('現金', money(player.cash))}${row('活存', money(player.bank))}${player.term ? row('定存', money(player.term)) : ''}
-          ${row('出勤', player.attendance)}${row('經驗', player.experience)}${player.job ? row('職業等級', player.job.level) : ''}</dl>
-          ${energy('身體能量', player.bodyEnergy, player.bodyMax)}${energy('腦力能量', player.mindEnergy, player.mindMax)}
-          ${healthRows(player)}
-          ${player.phase === 'street' ? `<div>${button('更新狀態', 'refresh', 'alt refresh')}
-          <p class="refresh-note muted" role="status" tabindex="-1"></p></div>` : ''}
-        </section>
-        <section class="panel stack"><h3>街道行動</h3>
-          ${returned ? '<p class="notice" role="status">已回到雨榆町。</p>' : ''}
-          ${result ? `<p class="muted">上次出勤　${time(result.workedAt)}<br>${result.earnings > 0 ? "薪資入帳　" + money(result.earnings) : "本次未發薪"}</p>` : ''}
-          <div class="street-acts">${player.phase === 'work-result' ? button('查看出勤結果', 'receipt') : employed() ? button('前往工作', 'work') : ''}
-          ${button('持有物', 'holdings', 'alt')}</div>
-          <h3 id="facilities" tabindex="-1">設施清單</h3>
-          <ul class="facilities">${facility("職業介紹所", "jobs")}${facility("榆橋百貨", "shop")}${facility("榆橋銀行", "bank")}${facility("榆橋食堂", "dining")}${facility("榆橋健身房", "gym")}${facility("榆橋學校", "school")}${facility("榆橋醫院", "hospital")}</ul>
-        </section>
-        <details class="panel abilities"${window.innerWidth > 720 ? ' open' : ''}><summary>能力值</summary>${abilityList(player.abilities)}</details>
-      </aside>
-    </div>`;
+// Keeps the clock and the countdowns on the street page true. Any other page ends it.
+function tick() {
+  clearTimeout(homeTimer);
+  if (!app.querySelector('.home')) return;
+  topBar('leave', serverNow());
+  homeTimer = setTimeout(tick, home.update());
 }
 
 function openActivity(action) {
-  dialog.classList.remove('goods-modal', 'item-modal');
+  dialog.className = '';
   const result = player.lastWork;
   let content;
   if (player.phase === 'work-result' || action === 'receipt') {
@@ -170,7 +109,7 @@ function openActivity(action) {
       ${row('身體能量', `${player.bodyEnergy}（消耗 ${player.job.bodyCost}）`)}${row('腦力能量', `${player.mindEnergy}（消耗 ${player.job.mindCost}）`)}
       ${row('身體狀況', stateText(health))}${row('出勤經驗', workText(health))}
       ${player.nextWorkAt ? row('下次可工作', time(player.nextWorkAt)) : ''}</dl>
-      ${errorBox}${workWarning(health)}<div class="actions">${health.work ? button('開始工作', 'submit-work', 'pay')
+      ${errorBox}${health.work ? '' : `<p class="notice warn">${workWarning(health)}</p>`}<div class="actions">${health.work ? button('開始工作', 'submit-work', 'pay')
         : health.illness ? button('前往醫院', 'hospital') : button('前往食堂', 'dining')}${button('取消', 'close', 'alt')}</div>`;
   }
   dialog.innerHTML = `<div class="stack">${content}</div>`;
@@ -181,10 +120,13 @@ function openActivity(action) {
 function render({ returned = false, focus = true } = {}) {
   if (dialog.open) dialog.close();
   app.removeAttribute('aria-busy');
-  app.innerHTML = !player || player.phase === 'new' ? lobby() : town(returned);
+  const onStreet = player && player.phase !== 'new';
+  app.innerHTML = onStreet ? home.view(returned) : lobby();
+  if (onStreet) home.showNote();
+  else topBar();
   if (player?.phase === 'work-result') openActivity('receipt');
   else if (focus) app.querySelector('h1[tabindex], h2[tabindex]')?.focus();
-  scheduleRefresh();
+  tick();
 }
 
 async function request(endpoint, data) {
@@ -236,6 +178,7 @@ async function perform(endpoint, data) {
     pending = false;
     surface.removeAttribute('aria-busy');
     controls.forEach(control => { control.disabled = false; });
+    tick();
     if (!error.hidden && previousFocus.isConnected) previousFocus.focus();
   }
 }
@@ -248,6 +191,24 @@ app.addEventListener('submit', event => {
 
 dialog.addEventListener('cancel', event => {
   if (pending) event.preventDefault();
+});
+
+// Opens a facility or the player's items from the street. An unread work result comes first.
+function visit(place) {
+  if (pending) return;
+  if (player.phase === 'work-result') return openActivity('receipt');
+  if (place === 'hospital') return health.openHospital();
+  if (dialog.open) dialog.close();
+  topBar();
+  if (place === 'jobs') void jobOffice.open();
+  else if (place === 'bank') void bank.open();
+  else void (place === 'shop' || place === 'holdings' ? departmentStore : facilities).open(place);
+}
+
+// The store handles this bar on its own pages.
+document.querySelector('.shop-nav').addEventListener('click', event => {
+  const place = { 'nav-shop': 'shop', jobs: 'jobs' }[event.target.dataset.shopAction];
+  if (place && app.querySelector('.home')) visit(place);
 });
 
 document.addEventListener('click', event => {
@@ -264,29 +225,15 @@ document.addEventListener('click', event => {
     case 'logout': void perform('logout', {}); break;
     case 'shop':
     case 'holdings':
-      if (player.phase === 'work-result') openActivity('receipt');
-      else void departmentStore.open(action);
-      break;
     case 'dining':
     case 'gym':
     case 'school':
-      if (dialog.open) dialog.close();
-      if (player.phase === 'work-result') openActivity('receipt');
-      else void facilities.open(action);
-      break;
     case 'jobs':
-      if (player.phase === 'work-result') openActivity('receipt');
-      else void jobOffice.open();
-      break;
     case 'bank':
-      if (player.phase === 'work-result') openActivity('receipt');
-      else void bank.open();
-      break;
+    case 'hospital': visit(action); break;
+    case 'retry-map': void retryMap(); break;
+    case 'person': home.openPerson(); break;
     case 'health': health.openState(); break;
-    case 'hospital':
-      if (player.phase === 'work-result') openActivity('receipt');
-      else health.openHospital();
-      break;
     case 'treat': void health.treat(); break;
     case 'work':
     case 'receipt': openActivity(action); break;
@@ -299,10 +246,16 @@ document.addEventListener('click', event => {
   }
 });
 
+const home = createHome({ app, dialog, getPlayer: () => player, getStreet: () => street, serverNow, onVisit: visit });
+
 const departmentStore = createDepartmentStore({
   app, dialog, request,
   errorText,
-  onCash(cash) { player.cash = cash; },
+  getPlayer: () => player,
+  onCash(cash) {
+    player.assets += cash - player.cash;
+    player.cash = cash;
+  },
   onPlayer: setPlayer,
   onLeave: returnToStreet,
   onJobs: () => void jobOffice.open(),
@@ -344,11 +297,20 @@ function expired() {
   alert.hidden = false;
 }
 
-const mapRequest = fetch('/assets/street.json').then(response => {
+const loadMap = () => fetch('/assets/street.json').then(response => {
   if (response.ok) return response.json();
 }).catch(() => undefined);
+
+async function retryMap() {
+  pending = true;
+  street = await loadMap();
+  pending = false;
+  render({ focus: false });
+  app.querySelector(street ? '.places summary' : '[data-action="retry-map"]').focus({ preventScroll: true });
+}
+
 try {
-  const [map, reply] = await Promise.all([mapRequest, request('player')]);
+  const [map, reply] = await Promise.all([loadMap(), request('player')]);
   street = map;
   if (reply.ok) setPlayer(reply.player);
   else if (reply.reason !== 'unauthenticated') throw new Error(reply.reason);

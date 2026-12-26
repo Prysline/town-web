@@ -104,7 +104,10 @@ export function playerView(db: DatabaseSync, id: number, now: number) {
   const last = db.prepare('SELECT result FROM player_work WHERE player_id = ? ORDER BY rowid DESC LIMIT 1').get(id);
   return {
     name: player.name, streetId: player.phase === 'new' ? null : 'yu-yu', job: jobView(player),
-    cash: player.cash, bank: player.bank, term: player.term_deposit, bodyEnergy: player.body_energy, mindEnergy: player.mind_energy,
+    cash: player.cash, bank: player.bank, term: player.term_deposit,
+    assets: player.cash + player.bank + player.term_deposit - player.loan_daily * player.loan_left,
+    mastered: findJob(player.mastered_no)?.name ?? null,
+    bodyEnergy: player.body_energy, mindEnergy: player.mind_energy,
     ...maxima(values, player.phase === 'work-result'),
     abilities: abilities.map((ability, i) => ({ ...ability, value: values[i] })),
     experience: player.experience, attendance: player.attendance, weightKg: player.weight_kg, heightCm: player.height_cm,

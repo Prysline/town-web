@@ -1,4 +1,4 @@
-import { escapeText as esc, money, row } from './ui.js';
+import { escapeText as esc, money, pageHead, row } from './ui.js';
 
 const pageSize = 20;
 const sexes = { m: '男', f: '女' };
@@ -92,8 +92,7 @@ export function createJobOffice({ app, dialog, request, errorText, getPlayer, on
 
   function render() {
     const { job } = getPlayer();
-    app.innerHTML = `<div class="goods-screen stack"><div class="goods-title bag-title"><h1 tabindex="-1">職業介紹所</h1>
-      <div class="actions">${act('返回街道', 'leave', { disabled: busy })}</div></div>
+    app.innerHTML = `<div class="goods-screen stack">${pageHead('街道設施', '職業介紹所', '榆橋街區', act('返回街道', 'leave', { disabled: busy }))}
       ${directory ? `<section class="panel goods-list job-board${classic ? ' classic' : ''}"><header><h2>職缺清單</h2><div class="goods-tools">
         <div class="goods-balances"><span>現職 ${job ? esc(job.name) : '學生'}</span></div>
         <div class="goods-tabs">${['一般', '經典'].map((label, i) => act(label, i ? 'classic' : 'normal', { aria: ` aria-pressed="${Boolean(i) === classic}"` })).join('')}</div></div></header>

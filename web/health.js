@@ -13,12 +13,12 @@ export function workText({ work }) {
   if (!work) return '不能工作';
   return work[0] < 0 ? `減少 ${-work[1]}～${-work[0]}` : `增加 ${work[0]}～${work[1]}`;
 }
-export const workWarning = health => health.work ? '' : `<p class="notice warn">${health.illness
-  ? '病情太重，治好後才能工作。' : '身體狀況極差，暫時不能工作。等能量恢復或用餐後，再更新狀態。'}</p>`;
+export const workWarning = health => health.work ? '' : health.illness
+  ? '病情太重，治好後才能工作。' : '身體狀況極差，暫時不能工作。等能量恢復或用餐後，再更新狀態。';
 
-export const healthRows = ({ health, bmi }) => `<dl class="health"><div><dt>身體狀況</dt><dd><button type="button"
+export const healthRows = ({ health, bmi }) => `<dl class="lines condition"><div><dt>身體狀況</dt><dd><button type="button"
   class="state-link${poorly(health) ? ' ill' : ''}" data-action="health" aria-haspopup="dialog">${health.illness ?? health.condition}</button></dd></div>
-  ${row('空腹程度', health.food)}${row('體格', `${health.build}　BMI ${bmi}`)}</dl>`;
+  ${row('空腹程度', health.food)}${row('體格', `${health.build} <small>BMI ${bmi}</small>`)}</dl>`;
 
 export function createHealth({ dialog, request, errorText, getPlayer, onPlayer, onStreet, onExpired, setPending }) {
   let pendingRequest;

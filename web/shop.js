@@ -1,4 +1,4 @@
-import { abilityList, energy, escapeText as esc, hourMinute, money, row, signed, time } from './ui.js';
+import { abilityList, energy, escapeText as esc, hourMinute, money, pageHead, row, signed, time, topBar } from './ui.js';
 
 const day = 86400000;
 const itemKey = item => JSON.stringify([item.itemId, item.itemRevisionId]);
@@ -27,7 +27,7 @@ const orderLine = (name, facts, cost, status = '') =>
   `<li><div><strong>${esc(name)}</strong><small>${facts}</small></div>
   <div class="order-cost"><strong>${money(cost)}</strong>${status}</div></li>`;
 
-export function createDepartmentStore({ app, dialog, request, errorText, onCash, onPlayer, onLeave, onJobs, onExpired }) {
+export function createDepartmentStore({ app, dialog, request, errorText, getPlayer, onCash, onPlayer, onLeave, onJobs, onExpired }) {
   let view;
   let shop;
   let inventory;
@@ -43,8 +43,6 @@ export function createDepartmentStore({ app, dialog, request, errorText, onCash,
   let useError = false;
   let inventoryTimer;
   const cart = new Map();
-  const nav = document.querySelector(".shop-nav");
-  const clock = document.querySelector(".shop-clock");
 
   const selections = () => shop.offers.filter(offer => cart.has(offer.offerId));
   const estimatedTotal = () => selections().reduce((total, offer) => total + offer.unitPrice * cart.get(offer.offerId), 0);
@@ -335,18 +333,12 @@ export function createDepartmentStore({ app, dialog, request, errorText, onCash,
     const expanded = app.querySelector('.shop-summary details')?.open;
     abilitiesOpen = app.querySelector('.bag .abilities')?.open;
     const currentData = view === 'shop' ? shop : inventory;
-    nav.hidden = false;
-    nav.querySelector('[data-shop-action="nav-shop"]').toggleAttribute('aria-current', false);
-    if (view === 'shop') nav.querySelector('[data-shop-action="nav-shop"]').setAttribute('aria-current', 'page');
-    clock.hidden = !currentData;
-    clock.textContent = currentData ? time(currentData.now).replace(/:\d{2}(?= JST)/, '') : '';
+    topBar(view === 'shop' ? 'nav-shop' : 'holdings', currentData?.now);
+    const back = goodsButton('返回街道', 'leave', { disabled: busy });
     app.innerHTML = `<div class="goods-screen stack">
-      <div class="goods-title${view === 'shop' ? '' : ' bag-title'}">${view === 'shop'
-        ? `<div><p class="goods-kicker">百貨</p><h1 tabindex="-1">${esc(shop?.name ?? '榆橋百貨')}</h1><p class="muted">雨榆町 ／ 榆橋街區</p></div>`
-        : `<h1 tabindex="-1">持有物${inventory ? ` <small class="muted">${inventory.capacity.used} / ${inventory.capacity.max}</small>` : ''}</h1>`}
-      <div class="actions">${view === 'shop' ? goodsButton('持有物', 'holdings', { disabled: busy })
-        : shop ? goodsButton('返回百貨', 'browse', { disabled: busy }) : ''}
-      ${goodsButton('返回街道', 'leave', { disabled: busy })}</div></div>
+      ${view === 'shop' ? pageHead('街道設施', esc(shop?.name ?? '榆橋百貨'), '榆橋街區', goodsButton('持有物', 'holdings', { disabled: busy }) + back)
+        : pageHead('隨身物品', `持有物${inventory ? ` <small>${inventory.capacity.used} / ${inventory.capacity.max}</small>` : ''}`, esc(getPlayer().name),
+          (shop ? goodsButton('返回百貨', 'browse', { disabled: busy }) : '') + back)}
       ${feedback ? `<p class="error" role="alert">${feedback}</p>` : ''}
       ${busy ? '<p role="status">正在讀取資料…</p>' : !currentData ? goodsButton('重新讀取', 'retry')
         : view === 'shop' ? viewShop() : viewInventory()}
@@ -373,8 +365,7 @@ export function createDepartmentStore({ app, dialog, request, errorText, onCash,
   }
 
   function leave(action) {
-    nav.hidden = true;
-    clock.hidden = true;
+    topBar();
     view = undefined;
     shop = undefined;
     inventory = undefined;

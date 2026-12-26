@@ -1,4 +1,4 @@
-import { escapeText as esc, money, row } from './ui.js';
+import { escapeText as esc, money, pageHead, row } from './ui.js';
 
 const tabs = { ordinary: '普通存款', term: '超級定存', transfer: '玩家匯款', loan: '住宅貸款', ledger: '通帳' };
 const titles = { in: '存款', out: '提款', open: '開立超級定存', break: '全額解約', send: '匯款', borrow: '借入住宅貸款', payoff: '一次清償' };
@@ -85,8 +85,7 @@ export function createBank({ app, dialog, request, errorText, onPlayer, onLeave,
   };
 
   function render(focus) {
-    app.innerHTML = `<div class="goods-screen stack bank-page"><div class="goods-title bag-title"><h1 tabindex="-1">榆橋銀行</h1>
-      <div class="actions">${act('返回街道', 'leave', { disabled: busy })}</div></div>
+    app.innerHTML = `<div class="goods-screen stack bank-page">${pageHead('街道設施', '榆橋銀行', '榆橋街區', act('返回街道', 'leave', { disabled: busy }))}
       ${bank ? `<section class="panel">${balances()}</section>
         <nav class="bank-shortcuts" aria-label="銀行服務">${Object.entries(tabs).map(([id, label]) =>
           act(label, 'tab', { css: `btn${id === tab ? '' : ' alt'}`, value: id, aria: id === tab ? ' aria-current="page"' : '' })).join('')}</nav>

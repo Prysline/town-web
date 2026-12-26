@@ -1,4 +1,4 @@
-import { escapeText as esc, hourMinute, money, row, signed, time } from './ui.js';
+import { escapeText as esc, hourMinute, money, pageHead, row, signed, time } from './ui.js';
 
 const specs = {
   dining: { title: '榆橋食堂', list: '今日菜單', rule: '每天 00:00 換菜單。用餐後 30 分鐘才能再點餐。', verb: '用餐', price: '餐費', waiting: '用餐冷卻中', choose: '餐點',
@@ -89,8 +89,7 @@ export function createFacilities({ app, dialog, request, errorText, getPlayer, o
     const active = document.activeElement?.dataset;
     const old = app.querySelector('.shop-scroll');
     const scroll = old && [old.scrollLeft, old.scrollTop];
-    app.innerHTML = `<div class="goods-screen stack"><div class="goods-title bag-title"><h1 tabindex="-1">${spec().title}</h1>
-      <div class="actions">${act('返回街道', 'leave', { disabled: busy })}</div></div>
+    app.innerHTML = `<div class="goods-screen stack">${pageHead('街道設施', spec().title, '榆橋街區', act('返回街道', 'leave', { disabled: busy }))}
       ${facility ? view() : busy ? '<p role="status">正在讀取資料…</p>' : `<p class="error" role="alert">暫時無法讀取資料，請重試。</p><div>${act('重新讀取', 'retry')}</div>`}</div>`;
     const next = app.querySelector('.shop-scroll');
     if (scroll && next) next.scrollTo(...scroll);

@@ -47,16 +47,16 @@
       "tree",
       "ground",
       "tree",
-      "ground",
+      "department-store",
       "tree",
       "road-v",
       "job-office",
       "ground",
       "tree",
-      "ground",
+      "school",
       "road-v",
-      "tree",
-      "lot",
+      "ground",
+      "ground",
       "ground"
     ],
     [
@@ -82,16 +82,16 @@
       "water",
       "water",
       "tree",
-      "lot",
+      "dining",
       "ground",
-      "tree",
-      "road-v",
-      "ground",
-      "ground",
-      "tree",
       "ground",
       "road-v",
-      "lot",
+      "bank",
+      "ground",
+      "tree",
+      "hospital",
+      "road-v",
+      "ground",
       "ground",
       "tree"
     ],
@@ -120,12 +120,12 @@
       "ground",
       "ground",
       "tree",
-      "tree",
+      "gym",
       "road-v",
-      "tree",
       "ground",
       "ground",
-      "department-store",
+      "ground",
+      "lot",
       "road-v",
       "ground",
       "ground",
@@ -155,7 +155,7 @@
       "tree",
       "tree",
       "ground",
-      "lot",
+      "ground",
       "ground",
       "road-v",
       "ground",
@@ -163,7 +163,7 @@
       "ground",
       "ground",
       "road-v",
-      "lot",
+      "ground",
       "tree",
       "ground"
     ],
@@ -260,6 +260,31 @@
       "image": "department.png",
       "label": "榆橋百貨",
       "action": "shop"
+    },
+    "bank": {
+      "label": "榆橋銀行",
+      "image": "bank.png",
+      "action": "bank"
+    },
+    "dining": {
+      "label": "榆橋食堂",
+      "image": "dining.png",
+      "action": "dining"
+    },
+    "gym": {
+      "label": "榆橋健身房",
+      "image": "gym.png",
+      "action": "gym"
+    },
+    "school": {
+      "label": "榆橋學校",
+      "image": "school.png",
+      "action": "school"
+    },
+    "hospital": {
+      "label": "榆橋醫院",
+      "image": "hospital.png",
+      "action": "hospital"
     }
   }
 }
